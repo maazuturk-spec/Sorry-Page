@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Bestie</title>
+    <style>
+        :root {
+            --bg-ivory: #FFFFF0;
+            --card-white: #FFFFFF;
+            --soft-pink: #FFB7B2;
+            --deep-red: #D2122E;
+        }
+
+        body {
+            background-color: var(--bg-ivory);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            transition: background-color 1s ease;
+        }
+
+        .heart {
+            position: absolute;
+            color: var(--soft-pink);
+            font-size: 20px;
+            animation: float 4s linear infinite;
+            z-index: 0;
+            opacity: 0.6;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        #interaction-square {
+            background: var(--card-white);
+            padding: 30px;
+            border-radius: 35px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+            width: 280px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        button {
+            padding: 12px 25px;
+            margin: 10px;
+            border: none;
+            border-radius: 18px;
+            background: var(--soft-pink);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .rose-btn {
+            width: 100%;
+            padding: 20px 0;
+            margin: 12px 0;
+            border-radius: 25px;
+            font-size: 2em;
+            background: #FFF0F0;
+            border: 1px solid #FFD1D1;
+        }
+
+        #galaxy-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #0a0a23 0%, #000 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 500;
+        }
+        .star { position: absolute; background: white; border-radius: 50%; animation: twinkle 1.5s infinite; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+        #comp-screen {
+            background: #000;
+            color: #FF0000;
+            padding: 20px;
+            border-radius: 15px;
+            font-family: 'Courier New', monospace;
+            text-align: left;
+            min-height: 140px;
+            box-shadow: inset 0 0 15px #FF000055;
+        }
+
+        #roses-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #ff4d4d, #800000);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        #no-button { background: #666; transition: all 0.1s ease; z-index: 1001; }
+
+        #heart-transition {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-ivory);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
+        .beating-heart { font-size: 80px; animation: beat 1.2s infinite; }
+        @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+        /* Updated End Screen Styles */
+        #shutdown-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #2c0202, #000000);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #ffcccc;
+            font-family: 'Georgia', serif;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        .engraved-text {
+            font-size: 1.5em;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(255,183,178,0.3);
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        .scroll-effect {
+            background: #fffdf5;
+            padding: 25px;
+            border-left: 6px double #d4af37;
+            border-right: 6px double #d4af37;
+            border-radius: 10px;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .hidden { display: none !important; }
+        .loader { border: 4px solid #333; border-top: 4px solid #FF0000; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div id="hearts-bg"></div>
+<div id="heart-transition"><div class="beating-heart">❤️</div></div>
+
+<div id="shutdown-screen">
+    <div style="font-size: 100px; filter: drop-shadow(0 0 10px #ff0000);">🌹</div>
+    <div class="engraved-text">I hope Flaky ko acha laga</div>
+</div>
+
+<div id="interaction-square">
+    <div id="page1">
+        <h2 style="color: #FF6B6B;">Hii...</h2>
+        <p style="color: #666;">Do I hurt you yesterday?</p>
+        <button onclick="goToSlides()">Yes</button>
+        <button onclick="handleNo()">No</button>
+        <p id="no-hint" class="hidden" style="color: #FF9AA2; font-style: italic; margin-top: 15px;">I know I hurted you... 🥺</p>
+    </div>
+
+    <div id="page2" class="hidden">
+        <button class="rose-btn" id="btn1" onclick="showLetter()">🌹🌹🌹</button>
+        <button class="rose-btn" id="btn2" onclick="showRoses()">🌹🌹🌹</button>
+        <button class="rose-btn" id="btn3" onclick="showVocab()">🌹🌹🌹</button>
+    </div>
+
+    <div id="vocab-view" class="hidden">
+        <div id="comp-screen">_</div>
+        <div id="loading-area" class="hidden">
+            <div class="loader"></div>
+            <p style="color: #FF0000; font-family: monospace; font-size: 0.8em;">Syncing Heartbeats...</p>
+        </div>
+    </div>
+
+    <div id="final-scroll" class="hidden">
+        <div class="scroll-effect">
+            <b style="font-size: 1.2em;">Dearest Flaky,</b><br><br>
+            I am truly sorry for yesterday. It hurts me to know I caused you any pain. You are far too important to me to be upset. <br><br>
+            Please forgive me? 🥺
+        </div>
+        <button onclick="shutdown()" style="background: #D4AF37; margin-top: 20px;">Okiee baba I accept your apology</button>
+    </div>
+</div>
+
+<div id="galaxy-layer" class="hidden">
+    <div id="stars-container"></div>
+    <div style="background: white; padding: 25px; border-radius: 20px; width: 85%; max-width: 300px; text-align: center; z-index: 600;">
+        <p style="font-size: 1.1em; color: #1a1a2e; line-height: 1.6;">🌌<br>In a universe of <b>8 Billion</b> people, counting the stars would be easier than finding another soul like yours.<br><br><b>You are the reason the count matters.</b><br>✨</p>
+        <button onclick="hideLetter()" style="background: #1a1a2e;">You're so precious ➔</button>
+    </div>
+</div>
+
+<div id="roses-layer" class="hidden">
+    <div style="font-size: 80px; margin-bottom: 20px;">🌹</div>
+    <h1 style="color: white; text-shadow: 2px 2px 10px rgba(0,0,0,0.5);">I AM SORRY</h1>
+    <div class="btn-container" style="display:flex; justify-content:center; gap:15px; margin-top:30px;">
+        <button onclick="hideRoses()" style="background: white; color: #D2122E; padding: 15px 30px;">I accept</button>
+        <button id="no-button" onmouseover="moveNoButton()" ontouchstart="moveNoButton()">No</button>
+    </div>
+</div>
+
+<script>
+    let completed = new Set();
+
+    function initEffects() {
+        const bg = document.getElementById('hearts-bg');
+        const starContainer = document.getElementById('stars-container');
+        for(let i=0; i<15; i++) {
+            let heart = document.createElement('div');
+            heart.className = 'heart'; heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDelay = Math.random() * 4 + 's';
+            bg.appendChild(heart);
+        }
+        for(let i=0; i<100; i++) {
+            let star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = star.style.height = Math.random() * 3 + 'px';
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = Math.random() * 100 + 'vh';
+            starContainer.appendChild(star);
+        }
+    }
+    initEffects();
+
+    function moveNoButton() {
+        const btn = document.getElementById('no-button');
+        btn.style.position = 'absolute';
+        btn.style.left = Math.floor(Math.random() * (window.innerWidth - 100)) + 'px';
+        btn.style.top = Math.floor(Math.random() * (window.innerHeight - 50)) + 'px';
+    }
+
+    function goToSlides() {
+        document.getElementById('page1').classList.add('hidden');
+        document.getElementById('page2').classList.remove('hidden');
+    }
+
+    function handleNo() {
+        document.getElementById('no-hint').classList.remove('hidden');
+        setTimeout(() => document.getElementById('no-hint').classList.add('hidden'), 5000);
+    }
+
+    function showLetter() { completed.add(1); document.getElementById('galaxy-layer').classList.remove('hidden'); }
+    function hideLetter() { document.getElementById('galaxy-layer').classList.add('hidden'); checkProgress(); }
+    function showRoses() { completed.add(2); document.getElementById('roses-layer').classList.remove('hidden'); }
+    function hideRoses() { document.getElementById('roses-layer').classList.add('hidden'); checkProgress(); }
+
+    function showVocab() {
+        // LOCK SYSTEM
+        if (!completed.has(1) || !completed.has(2)) {
+            const btn3 = document.getElementById('btn3');
+            btn3.style.transition = "0.1s";
+            btn3.style.transform = "translateX(5px)";
+            setTimeout(() => btn3.style.transform = "translateX(-5px)", 50);
+            setTimeout(() => btn3.style.transform = "translateX(0)", 100);
+            
+            let originalText = btn3.innerHTML;
+            btn3.innerHTML = "Check the others first! ✨";
+            btn3.style.fontSize = "1.2em";
+            setTimeout(() => {
+                btn3.innerHTML = originalText;
+                btn3.style.fontSize = "2em";
+            }, 1500);
+            return;
+        }
+
+        completed.add(3);
+        document.getElementById('page2').classList.add('hidden');
+        document.getElementById('vocab-view').classList.remove('hidden');
+        const words = {A:"Attractive", B:"Bestie", C:"Charming", D:"Dazzling", E:"Elegant", F:"Friendly", G:"Genuine", H:"Heart-of-gold", I:"Incredible", J:"Joyful", K:"Kind", L:"Lively", M:"Magnetic", N:"Noble", O:"Original", P:"Pure", Q:"Queen", R:"Radiant", S:"Smart", T:"Thoughtful", U:"Unique", V:"Vibrant", W:"Wonderful", X:"Xtraordinary", Y:"Youthful", Z:"Zealous"};
+        let code = 65;
+        const screen = document.getElementById('comp-screen');
+        const interval = setInterval(() => {
+            if(code > 90) {
+                clearInterval(interval);
+                screen.innerHTML = "> DESC_COMPLETE...<br><br>Even words ended describing you. How could I do justice to you?";
+                setTimeout(() => {
+                    document.getElementById('loading-area').classList.remove('hidden');
+                    setTimeout(() => checkProgress(), 3000);
+                }, 3000);
+                return;
+            }
+            screen.innerHTML = `> SCANNING...<br>> ${String.fromCharCode(code)}: ${words[String.fromCharCode(code)]}`;
+            code++;
+        }, 400); 
+    }
+
+    function checkProgress() {
+        if(completed.size === 3) {
+            const transition = document.getElementById('heart-transition');
+            transition.style.opacity = "1";
+            transition.style.pointerEvents = "auto";
+            setTimeout(() => {
+                document.getElementById('page2').classList.add('hidden');
+                document.getElementById('vocab-view').classList.add('hidden');
+                document.getElementById('final-scroll').classList.remove('hidden');
+                transition.style.opacity = "0";
+                transition.style.pointerEvents = "none";
+            }, 2500);
+        } else {
+            document.getElementById('page2').classList.remove('hidden');
+            if(completed.has(1)) document.getElementById('btn1').style.opacity = "0.3";
+            if(completed.has(2)) document.getElementById('btn2').style.opacity = "0.3";
+            if(completed.has(3)) document.getElementById('btn3').style.opacity = "0.3";
+        }
+    }
+
+    // UPDATED SHUTDOWN LOGIC
+    function shutdown() {
+        const sd = document.getElementById('shutdown-screen');
+        sd.style.display = 'flex';
+        
+        // Wait a tiny bit for the display:flex to register then fade in
+        setTimeout(() => {
+            sd.style.opacity = '1';
+        }, 100);
+
+        // Try to close window after they've seen the message (optional)
+        setTimeout(() => {
+            window.close();
+        }, 10000);
+    }
+</script>
+</body>
+</html>
